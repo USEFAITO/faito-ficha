@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FAITO · Ficha do seu perfil no Google</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111214;--s1:#1A1B1F;--s2:#222328;--s3:#2B2C33;--line:rgba(244,245,247,.08);--t1:#F4F5F7;--t2:#A7ACB8;--t3:#8A90A0;--blue:#1F51FE;--blue-ink:#7B97FF;--ok:#3DD68C;--warn:#F5B947;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--t1);font-family:Manrope,system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.app{overflow-x:clip}.stage{overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+.app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:12px;height:44px}
+.back{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--s1);display:grid;place-items:center;cursor:pointer;flex:none;transition:opacity .2s}
+.back[disabled]{opacity:0;pointer-events:none}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--s2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--blue-ink));transition:width .5s var(--ease)}
+.pct{font:500 12px 'JetBrains Mono',monospace;color:var(--blue-ink);min-width:40px;text-align:right}
+.stage{flex:1;position:relative;perspective:1200px;margin-top:20px}
+.step{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateX(40px) rotateY(-12deg);transform-origin:left center;transition:opacity .35s var(--ease),transform .45s var(--ease)}
+.step.on{opacity:1;pointer-events:auto;transform:none;position:relative}
+.step.out{transform:translateX(-40px) rotateY(12deg);transform-origin:right center}
+.eyebrow{font:500 12px 'JetBrains Mono',monospace;color:var(--blue-ink);margin:0 0 10px;letter-spacing:.02em}
+h1{margin:0;font-size:28px;line-height:1.15;letter-spacing:-.02em;font-weight:800}
+h2{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.015em;font-weight:700}
+.hint{color:var(--t2);margin:10px 0 0;font-size:15px}
+.body{margin-top:22px;display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;color:var(--t2);font-weight:600}
+input[type=text],input[type=tel],input[type=email],input[type=time],input[type=url],textarea{width:100%;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:15px 16px;font-size:17px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(31,81,254,.2)}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+input[type=time]{color-scheme:dark}
+::placeholder{color:#5B606B}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tiles.one{grid-template-columns:1fr}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:84px;padding:16px;border-radius:18px;background:var(--s1);border:1px solid var(--line);cursor:pointer;text-align:left;transform-style:preserve-3d;transition:transform .25s var(--ease),border-color .2s,background .2s,box-shadow .25s}
+.tile:active{transform:scale(.97)}
+.tile .ic{font-size:22px;line-height:1;width:40px;height:40px;border-radius:12px;background:var(--s2);display:grid;place-items:center}
+.tile strong{font-size:15px;font-weight:700}
+.tile small{color:var(--t3);font-size:13px;line-height:1.35}
+.tile.sel{border-color:var(--blue);background:linear-gradient(160deg,rgba(31,81,254,.22),rgba(31,81,254,.06));box-shadow:0 10px 30px -12px rgba(31,81,254,.7);transform:translateY(-2px) rotateX(6deg)}
+.tile.sel .ic{background:var(--blue);color:#fff}.tile .ic{color:var(--blue-ink)}
+.tile .chk{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:11px;border:1.5px solid var(--t3);display:grid;place-items:center;transition:all .2s}
+.tile.sel .chk{background:var(--blue);border-color:var(--blue)}
+.tile.sel .chk::after{content:"";width:10px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--t2);font-weight:600;font-size:15px;cursor:pointer;transition:all .2s var(--ease)}
+.chip.sel{background:var(--blue);border-color:var(--blue);color:#fff;transform:translateY(-1px)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{aspect-ratio:1/1.25;border-radius:14px;border:1px solid var(--line);background:var(--s1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;cursor:pointer;transition:all .25s var(--ease)}
+.day span{font-size:10px;font-weight:600;color:var(--t3)}
+.day.sel{background:var(--blue);border-color:var(--blue);transform:translateY(-3px);box-shadow:0 10px 20px -10px rgba(31,81,254,.9)}
+.day.sel span{color:rgba(255,255,255,.8)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:var(--s1);border:1px solid var(--line);cursor:pointer;font-weight:600;font-size:15px}
+.sw{width:46px;height:28px;border-radius:14px;background:var(--s3);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#fff;transition:transform .25s var(--ease)}
+.toggle.sel .sw{background:var(--blue)}
+.toggle.sel .sw::after{transform:translateX(18px)}
+.hide{display:none!important}
+.hols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hol{height:118px;perspective:600px;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.hol .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s var(--ease)}
+.hol .f{position:absolute;inset:0;border-radius:16px;padding:12px 14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);background:var(--s1)}
+.hol .f .dt{font:500 11px 'JetBrains Mono',monospace;color:var(--blue-ink)}
+.hol .f strong{font-size:14px;line-height:1.25}
+.hol .f .st{font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}
+.hol .f .st::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
+.hol .front .st{color:var(--ok)}
+.hol .bk{transform:rotateY(180deg);background:linear-gradient(160deg,#2a1d1f,#1f1a1b);border-color:rgba(255,120,120,.25)}
+.hol .bk .st{color:#FF8A8A}
+.hol .bk.sp{background:linear-gradient(160deg,#2a2618,#1f1d17);border-color:rgba(245,185,71,.3)}
+.hol .bk.sp .st{color:var(--warn)}
+.hol.flip .in{transform:rotateY(180deg)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--t3)}
+.legend b{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:6px;vertical-align:1px}
+.foot{margin-top:auto;padding-top:20px;display:flex;flex-direction:column;gap:10px}
+.go{min-height:56px;border-radius:16px;border:0;background:var(--blue);color:#fff;font-weight:700;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 14px 30px -14px rgba(31,81,254,.9);transition:transform .15s,filter .2s}
+.go:active{transform:scale(.98)}
+.go[disabled]{opacity:.4;box-shadow:none;cursor:not-allowed}
+.skip{min-height:44px;border:0;background:none;color:var(--t3);font-weight:600;cursor:pointer}
+.hero3d{height:200px;display:grid;place-items:center;perspective:700px;margin:6px 0 10px}
+.ring{width:150px;height:150px;position:relative;transform-style:preserve-3d;animation:spin 9s linear infinite}
+.ring i{position:absolute;inset:0;opacity:.18}.ring svg{display:block}
+.ring i:nth-child(1){transform:translateZ(-12px)}
+.ring i:nth-child(2){transform:translateZ(-6px);opacity:.35}
+.ring i:nth-child(3){transform:translateZ(0);opacity:.6}
+.ring i:nth-child(4){transform:translateZ(6px);opacity:.85}
+.ring i:nth-child(5){transform:translateZ(12px);opacity:1}
+@keyframes spin{0%{transform:rotateX(18deg) rotateY(0)}100%{transform:rotateX(18deg) rotateY(360deg)}}
+@media (prefers-reduced-motion:reduce){.ring{animation:none;transform:rotateX(18deg) rotateY(-24deg)}.step,.hol .in{transition:opacity .2s}}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.fact{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.fact b{display:block;font-size:20px;font-weight:800}
+.fact span{font-size:12px;color:var(--t3)}
+.howto{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:16px}
+.howto ol{margin:0;padding-left:20px;color:var(--t2);font-size:15px;display:flex;flex-direction:column;gap:8px}
+.howto b{color:var(--t1)}
+.mail{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:8px 8px 8px 14px;border-radius:14px;background:var(--s2);border:1px solid rgba(123,151,255,.35)}
+.mail span{font:500 14px 'JetBrains Mono',monospace;color:var(--t1);overflow-wrap:anywhere}
+.mail button{flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--blue);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.sum{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:6px 16px;max-height:46vh;overflow:auto}
+.sum div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.sum div:last-child{border-bottom:0}
+.sum dt{color:var(--t3);flex:none}
+.sum dd{margin:0;text-align:right;font-weight:600;white-space:pre-line;word-break:break-word}
+.sum .edit{color:var(--blue-ink);background:none;border:0;padding:0;font-weight:600;font-size:13px;cursor:pointer;margin-left:8px}
+.done-badge{width:96px;height:96px;border-radius:30px;background:var(--blue);display:grid;place-items:center;margin:10px 0 18px;transform:rotate(-8deg);box-shadow:0 20px 40px -16px rgba(31,81,254,.9);animation:pop .6s var(--ease)}
+@keyframes pop{0%{transform:scale(.4) rotate(-30deg);opacity:0}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);background:#fff;color:#111214;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;transition:all .3s var(--ease);pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:8}
+.legal{font-size:11px;color:var(--t3);text-align:center;margin-top:14px}
+:focus-visible{outline:2px solid var(--blue-ink);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="back" id="back" type="button" aria-label="Voltar" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    <span class="pct" id="pct">0%</span>
+  </header>
+
+  <main class="stage" id="stage">
+
+    <section class="step" data-id="intro">
+      <div class="hero3d" aria-hidden="true"><div class="ring"><i><svg viewBox="128 8.5 42 42" width="150" height="150"><defs><mask id="M0" maskUnits="userSpaceOnUse" x="127" y="7" width="44" height="45"><rect x="127" y="7" width="44" height="45" fill="#fff"/><rect x="147.2" y="4" width="3.6" height="52" fill="#000" transform="rotate(45 149 29.5)"/></mask></defs><circle cx="149" cy="29.5" r="16" fill="none" stroke="#1F51FE" stroke-width="9" mask="url(#M0)"/></svg></i><i><svg viewBox="128 8.5 42 42" width="150" height="150"><defs><mask id="M1" maskUnits="userSpaceOnUse" x="127" y="7" width="44" height="45"><rect x="127" y="7" width="44" height="45" fill="#fff"/><rect x="147.2" y="4" width="3.6" height="52" fill="#000" transform="rotate(45 149 29.5)"/></mask></defs><circle cx="149" cy="29.5" r="16" fill="none" stroke="#1F51FE" stroke-width="9" mask="url(#M1)"/></svg></i><i><svg viewBox="128 8.5 42 42" width="150" height="150"><defs><mask id="M2" maskUnits="userSpaceOnUse" x="127" y="7" width="44" height="45"><rect x="127" y="7" width="44" height="45" fill="#fff"/><rect x="147.2" y="4" width="3.6" height="52" fill="#000" transform="rotate(45 149 29.5)"/></mask></defs><circle cx="149" cy="29.5" r="16" fill="none" stroke="#1F51FE" stroke-width="9" mask="url(#M2)"/></svg></i><i><svg viewBox="128 8.5 42 42" width="150" height="150"><defs><mask id="M3" maskUnits="userSpaceOnUse" x="127" y="7" width="44" height="45"><rect x="127" y="7" width="44" height="45" fill="#fff"/><rect x="147.2" y="4" width="3.6" height="52" fill="#000" transform="rotate(45 149 29.5)"/></mask></defs><circle cx="149" cy="29.5" r="16" fill="none" stroke="#1F51FE" stroke-width="9" mask="url(#M3)"/></svg></i><i><svg viewBox="128 8.5 42 42" width="150" height="150"><defs><mask id="M4" maskUnits="userSpaceOnUse" x="127" y="7" width="44" height="45"><rect x="127" y="7" width="44" height="45" fill="#fff"/><rect x="147.2" y="4" width="3.6" height="52" fill="#000" transform="rotate(45 149 29.5)"/></mask></defs><circle cx="149" cy="29.5" r="16" fill="none" stroke="#3D6BFF" stroke-width="9" mask="url(#M4)"/></svg></i></div></div>
+      <p class="eyebrow">FAITO · perfil no Google</p>
+      <h1>Bora deixar seu negócio redondo no Google?</h1>
+      <p class="hint">Responda tocando nas opções. No final, sua ficha chega direto para a gente.</p>
+      <div class="facts">
+        <div class="fact"><b>~3</b><span>minutos</span></div>
+        <div class="fact"><b>14</b><span>telas</span></div>
+        <div class="fact"><b>0</b><span>cadastro</span></div>
+      </div>
+      <div class="foot"><button class="go" type="button" data-next>Começar</button></div>
+    </section>
+
+    <section class="step" data-id="nome" data-req="nome">
+      <p class="eyebrow">01 · nome</p>
+      <h2>Qual é o nome do seu negócio?</h2>
+      <p class="hint">Do jeito que está na fachada. Sem cidade ou slogan junto: o Google não deixa.</p>
+      <div class="body"><input type="text" name="nome" placeholder="Ex.: Ótica Visão Clara" autocomplete="organization" maxlength="80"><div class="field"><label for="ano">Desde que ano está aberto? (opcional)</label><input type="text" id="ano" name="ano" placeholder="Ex.: 2018" inputmode="numeric" maxlength="4"></div></div>
+      <div class="foot"><button class="go" type="button" data-next>Continuar</button></div>
+    </section>
+
+    <section class="step" data-id="perfil" data-auto>
+      <p class="eyebrow">02 · ponto de partida</p>
+      <h2>Seu negócio já aparece no Google Maps?</h2>
+      <div class="body tiles one" data-single="perfil">
+        <button type="button" class="tile" data-v="Já tem perfil"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><strong>Já aparece</strong><small>Tem perfil, só precisa ficar bem feito</small></button>
+        <button type="button" class="tile" data-v="Não tem perfil"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg></span><strong>Ainda não aparece</strong><small>A gente cria do zero</small></button>
+        <button type="button" class="tile" data-v="Não sabe se tem perfil"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5h.01"/></svg></span><strong>Não sei</strong><small>A gente confere para você</small></button>
+      </div>
+      <div class="foot"><button class="go" type="button" data-next>Continuar</button><button class="skip" type="button" data-next>Pular</button></div>
+    </section>
+
+    <section class="step" data-id="tipo">
+      <p class="eyebrow">03 · tipo</p>
+      <h2>O que você faz?</h2>
+      <p class="hint">Isso define em qual busca você aparece.</p>
+      <div class="body">
+        <div class="tiles" data-single="tipo">
+          <button type="button" class="tile" data-v="Serviço"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><strong>Serviço</strong><small>Mudança, obra, limpeza, transporte</small></button>
+          <button type="button" class="tile" data-v="Loja"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8ZM9 8V6a3 3 0 0 1 6 0v2"/></svg></span><strong>Comércio</strong><small>Loja, mercado, ótica, pet shop</small></button>
+          <button type="button" class="tile" data-v="Beleza e saúde"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></svg></span><strong>Beleza e saúde</strong><small>Clínica, salão, academia</small></button>
+          <button type="button" class="tile" data-v="Conserto"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4Z"/></svg></span><strong>Conserto</strong><small>Oficina, assistência técnica</small></button>
+          <button type="button" class="tile" data-v="Alimentação"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16a8 8 0 0 0-16 0ZM3 15h18M5 19h14a1 1 0 0 0 1-1v-1H4v1a1 1 0 0 0 1 1Z"/></svg></span><strong>Alimentação</strong><small>Restaurante, lanche, doces</small></button>
+          <button type="button" class="tile" data-v="Outro"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg></span><strong>Outro</strong><small>Conta pra gente</small></button>
+        </div>
+        <div class="field"><label for="tipo_det">Em poucas palavras, o que você vende ou faz?</label><input type="text" id="tipo_det" name="tipo_det" placeholder="Ex.: instalação e manutenção de ar-condicionado" maxlength="120"></div>
+        <button type="button" class="toggle" data-toggle="franquia"><span>Meu negócio é uma franquia</span><span class="sw"></span></button>
+        <div class="field hide" id="franq_box"><label for="rede">Qual a rede? A franqueadora deixa você ter site ou Instagram próprio?</label><input type="text" id="rede" name="rede" placeholder="Ex.: Rede X, não deixa ter Instagram próprio" maxlength="160"></div>
+      </div>
+      <div class="foot"><button class="go" type="button" data-next>Continuar</button></div>
+    </section>
+
+    <section class="step" data-id="local">
+      <p class="eyebrow">04 · onde</p>
+      <h2>Como o cliente te encontra?</h2>
+      <div class="body">
+        <div class="tiles one" data-single="atende">
+          <button type="button" class="tile" data-v="Recebe clientes no endereço"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10h18M10 20v-5h4v5"/></svg></span><strong>Ele vem até mim</strong><small>Tenho loja ou sala aberta ao público</small></button>
+          <button type="button" class="tile" data-v="Vai até o cliente"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-2-7H9M15 6h2l1 8"/></svg></span><strong>Eu vou até ele</strong><small>Atendo em casa, entrego ou presto serviço fora</small></button>
+          <button type="button" class="tile" data-v="Os dois"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><strong>Os dois</strong></button>
+        </div>
+        <div class="field hide" id="end_box"><label for="endereco">Endereço completo</label><input type="text" id="endereco" name="endereco" placeholder="Rua, número, bairro, cidade" maxlength="160"></div>
+        <div class="field hide" id="area_box"><label for="area">Quais cidades ou bairros você atende?</label><input type="text" id="area" name="area" placeholder="Ex.: Caraguatatuba e Ubatuba" maxlength="160"></div>
+      </div>
+      <div class="foot"><button class="go" type="button" data-next>Continuar</button></div>
+    </section>
+
+    <section class="step" data-id="contato" data-req="resp,whats">
+      <p class="eyebrow">05 · contato</p>
+      <h2>Onde o cliente te chama?</h2>
+      <div class="body">
+        <div class="field"><label for="resp">Seu nome</label><input type="text" id="resp" name="resp" placeholder="Quem a gente procura para falar do perfil" autocomplete="name" maxlength="80"></div>
+        <div class="field"><label for="email">Seu e-mail (para receber a confirmação)</label><input type="email" id="email" name="email" placeholder="voce@email.com" autocomplete="email" autocapitalize="off" maxlength="120"></div>
+        <div class="field"><label for="whats">WhatsApp do atendimento</label><input type="tel" id="whats" name="whats" placeholder="(12) 90000-0000" inputmode="tel" maxlength="20"></div>
+        <button type="button" class="toggle sel" data-toggle="mesmo"><span>O telefone do Google é o mesmo número</span><span class="sw"></span></button>
+        <div class="field hide" id="tel_box"><label for="tel">Telefone que vai no Google</label><input type="tel" id="tel" name="tel" placeholder="(12) 0000-0000" inputmode="tel" maxlength="20"></div>
+      </div>
+      <div class="foot"><button class="go" type="button" data-next>Continuar</button></div>
+    </section>
+
+    <section class="step" data-id="dias">
+      <p class="eyebrow">06 · dias</p>
+      <h2>Em quais dias você abre?</h2>
+      <p class="hint">Toque para marcar.</p>
+      <div class="body"><div class="days" id="days"></div></div>
+      <div class="foot"><button class="go" type="button" data-next>Continuar</button></div>
+    </section>
+
+    <section class="step" data-id="horas">
+      <p class="eyebrow">07 · horário</p>
+      <h2>Que horas abre e fecha?</h2>
+      <div class="body">
+        <div class="row">
+          <div class="field"><label for="abre">Abre</label><input type="time" id="abre" name="abre" value="08:00"></div>
+          <div class="field"><label for="fecha">Fecha</label><input type="time" id="fecha" name="fecha" value="18:00"></div>
+        </div>
+        <button type="button" class="toggle" data-toggle="almoco"><span>Fecha para almoço</span><span class="sw"></span></button>
+        <button type="button" class="toggle" data-toggle="difere"><span>Algum dia tem horário diferente</span><span class="sw"></span></button>
+        <button type="button" class="toggle" data-toggle="temporada"><span>Muda o horário na temporada (verão, férias)</span><span class="sw"></span></button>
+        <div class="field hide" id="temp_box"><label for="temporada">De quando a quando, e qual horário?</label><input type="text" id="temporada" name="temporada" placeholder="Ex.: 15/12 a 28/02, todo dia das 9h às 22h" maxlength="160"></div>
+        <div class="field hide" id="dif_box"><label for="hora_obs">Qual dia e qual horário?</label><input type="text" id="hora_obs" name="hora_obs" placeholder="Ex.: sábado das 8h às 12h; almoço das 12h às 13h" maxlength="160"></div>
+      </div>
+      <div class="foot"><button class="go" type="button" data-next>Continuar</button></div>
+    </section>
+
+    <section class="step" data-id="feriados">
+      <p class="eyebrow">08 · feriados</p>
+      <h2>Toque nos feriados em que você <em>não</em> abre</h2>
+      <p class="hint">Um toque vira para fechado. Dois toques, horário especial.</p>
+      <div class="body">
+        <div class="legend"><span><b style="background:var(--ok)"></b>Aberto normal</span><span><b style="background:#FF8A8A"></b>Fechado</span><span><b style="background:var(--warn)"></b>Horário especial</span></div>
+        <div class="hols" id="hols"></div>
+        <div class="field"><label for="fer_obs">Feriado da cidade ou férias coletivas?</label><input type="text" id="fer_obs" name="fer_obs" placeholder="Ex.: fechado de 26/12 a 02/01" maxlength="160"></div>
+      </div>
+      <div class="foot"><button class="go" type="button" data-next>Continuar</button></div>
+    </section>
+
+    <section class="step" data-id="produtos">
+      <p class="eyebrow">09 · o que você vende</p>
+      <h2>Liste seus produtos ou serviços</h2>
+      <p class="hint">Um por linha. Preço só se quiser mostrar. Tem cardápio ou tabela em PDF ou foto? Manda no WhatsApp que a gente passa para o perfil.</p>
+      <div class="body"><textarea name="produtos" placeholder="Instalação de ar-condicionado – a partir de R$ 250&#10;Limpeza completa – R$ 180&#10;Orçamento grátis" maxlength="1500"></textarea><div class="field"><label for="destaque">Qual mais vende, ou qual você mais quer vender?</label><input type="text" id="destaque" name="destaque" placeholder="Ex.: limpeza completa" maxlength="120"></div></div>
+      <div class="foot"><button class="go" type="button" data-next>Continuar</button><button class="skip" type="button" data-next>Mando depois</button></div>
+    </section>
+
+    <section class="step" data-id="comod">
+      <p class="eyebrow">10 · comodidades</p>
+      <h2>O que o cliente encontra aí?</h2>
+      <p class="hint">Marque tudo que vale. Isso tira dúvida antes de ele sair de casa.</p>
+      <div class="body"><div class="chips" data-multi="comod">
+        <button type="button" class="chip" data-v="Pix">Pix</button>
+        <button type="button" class="chip" data-v="Cartão">Cartão</button>
+        <button type="button" class="chip" data-v="Dinheiro">Dinheiro</button>
+        <button type="button" class="chip" data-v="Entrega">Entrega</button>
+        <button type="button" class="chip" data-v="Retirada no local">Retirada no local</button>
+        <button type="button" class="chip" data-v="Agendamento">Agendamento</button>
+        <button type="button" class="chip" data-v="Estacionamento">Estacionamento</button>
+        <button type="button" class="chip" data-v="Wi-Fi">Wi-Fi</button>
+        <button type="button" class="chip" data-v="Acesso para cadeirantes">Acesso para cadeirantes</button>
+        <button type="button" class="chip" data-v="Aceita pets">Aceita pets</button>
+        <button type="button" class="chip" data-v="Ar-condicionado">Ar-condicionado</button>
+        <button type="button" class="chip" data-v="Espaço kids">Espaço kids</button>
+      </div></div>
+      <div class="foot"><button class="go" type="button" data-next>Continuar</button></div>
+    </section>
+
+    <section class="step" data-id="links">
+      <p class="eyebrow">11 · links</p>
+      <h2>Tem algum desses?</h2>
+      <p class="hint">Deixe em branco o que não tiver.</p>
+      <div class="body">
+        <div class="field"><label for="insta">Instagram</label><input type="text" id="insta" name="insta" placeholder="@seunegocio" maxlength="80" autocapitalize="off"></div>
+        <div class="field"><label for="site">Site ou biosite</label><input type="url" id="site" name="site" placeholder="seunegocio.com.br" maxlength="120" autocapitalize="off"></div>
+        <div class="field"><label for="cardapio">Catálogo, agenda ou cardápio online</label><input type="url" id="cardapio" name="cardapio" placeholder="link" maxlength="120" autocapitalize="off"></div>
+        <div class="field"><label for="apps">iFood, 99, Anota Aí ou outro app de pedido</label><input type="text" id="apps" name="apps" placeholder="link ou nome da loja no app" maxlength="160" autocapitalize="off"></div>
+        <div class="field"><label for="redes">Facebook, TikTok ou YouTube</label><input type="text" id="redes" name="redes" placeholder="links ou @" maxlength="160" autocapitalize="off"></div>
+      </div>
+      <div class="foot"><button class="go" type="button" data-next>Continuar</button></div>
+    </section>
+
+    <section class="step" data-id="dif">
+      <p class="eyebrow">12 · diferencial</p>
+      <h2>Por que escolher você e não o vizinho?</h2>
+      <p class="hint">Uma frase. Vira a base da sua descrição no Google.</p>
+      <div class="body"><textarea name="diferencial" style="min-height:110px" placeholder="Ex.: atendimento no mesmo dia, 10 anos na cidade e orçamento sem compromisso" maxlength="300"></textarea></div>
+      <div class="foot"><button class="go" type="button" data-next>Continuar</button><button class="skip" type="button" data-next>Pular</button></div>
+    </section>
+
+    <section class="step" data-id="fotos">
+      <p class="eyebrow">13 · fotos</p>
+      <h2>Quais fotos você já tem?</h2>
+      <p class="hint">Você manda no WhatsApp ou numa pasta do Google Drive. Foto real vale mais que foto bonita da internet, e vídeo curto também entra no perfil.</p>
+      <div class="body tiles" data-multi="fotos">
+        <button type="button" class="tile" data-v="Logo"><span class="chk"></span><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16V8h5M10 12h4"/></svg></span><strong>Logo</strong></button>
+        <button type="button" class="tile" data-v="Fachada"><span class="chk"></span><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg></span><strong>Fachada</strong></button>
+        <button type="button" class="tile" data-v="Ambiente"><span class="chk"></span><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v18M17 3v18M7 12h10M7 8h10"/></svg></span><strong>Por dentro</strong></button>
+        <button type="button" class="tile" data-v="Produtos"><span class="chk"></span><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8ZM3 8l9 5 9-5M12 13v8"/></svg></span><strong>Produtos</strong></button>
+        <button type="button" class="tile" data-v="Equipe"><span class="chk"></span><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 4a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/></svg></span><strong>Equipe</strong></button>
+        <button type="button" class="tile" data-v="Trabalhos feitos"><span class="chk"></span><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg></span><strong>Antes e depois</strong></button>
+        <button type="button" class="tile" data-v="Vídeos"><span class="chk"></span><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg></span><strong>Vídeos</strong></button>
+        <button type="button" class="tile" data-v="Cardápio ou tabela"><span class="chk"></span><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg></span><strong>Cardápio ou tabela</strong></button>
+      </div>
+      <div class="field" style="margin-top:12px"><label for="pasta">Link de uma pasta do Google Drive (se preferir)</label><input type="url" id="pasta" name="pasta" placeholder="drive.google.com/..." maxlength="200" autocapitalize="off"></div>
+      <div class="foot"><button class="go" type="button" data-next>Continuar</button></div>
+    </section>
+
+    <section class="step" data-id="acesso">
+      <p class="eyebrow">14 · acesso</p>
+      <h2>Já adicionou a FAITO como gerente do perfil?</h2>
+      <p class="hint">É assim que a gente mexe no perfil. Você continua dono de tudo.</p>
+      <div class="body">
+        <div class="tiles one" data-single="acesso">
+          <button type="button" class="tile" data-v="Já adicionou"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg></span><strong>Já adicionei</strong></button>
+          <button type="button" class="tile" data-v="Vai adicionar"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><strong>Vou fazer agora</strong></button>
+          <button type="button" class="tile" data-v="Precisa de ajuda"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><strong>Preciso de ajuda</strong><small>A gente te guia no WhatsApp</small></button>
+        </div>
+        <div class="howto hide" id="howto"><ol>
+          <li>Pesquise o nome do seu negócio no Google, logado na conta dona do perfil.</li>
+          <li>Toque em <b>⋮</b> e depois em <b>Configurações do perfil</b>.</li>
+          <li>Entre em <b>Pessoas e acesso</b> e toque em <b>Adicionar</b>.</li>
+          <li>Cole o e-mail da FAITO abaixo e escolha <b>Gerente</b>.</li>
+        </ol>
+        <div class="mail"><span id="mail">somosfaito@gmail.com</span><button type="button" id="copymail">Copiar e-mail</button></div></div>
+        <div class="field"><label for="conta">E-mail da conta Google dona do perfil (se souber)</label><input type="email" id="conta" name="conta" placeholder="ajuda a gente achar o convite" maxlength="120" autocapitalize="off"></div>
+      </div>
+      <div class="foot"><button class="go" type="button" data-next>Ver resumo</button></div>
+    </section>
+
+    <section class="step" data-id="resumo">
+      <p class="eyebrow">resumo</p>
+      <h2>Confere se está tudo certo</h2>
+      <div class="body"><dl class="sum" id="sum"></dl></div>
+      <div class="foot"><p class="legal" style="margin:0 0 4px;text-align:left">Ao enviar, você autoriza a FAITO a usar estes dados só para criar e otimizar o perfil do seu negócio no Google e para falar com você sobre ele. O envio passa pelo FormSubmit, um serviço de formulários com servidores fora do Brasil. Para corrigir ou apagar seus dados, chame a FAITO no WhatsApp (12) 98124-5731.</p><button class="go" id="send" type="button">Enviar para a FAITO</button><p class="hint hide" id="senderr" style="text-align:center;margin:0">Não deu para enviar agora. Toque abaixo para mandar pelo WhatsApp.</p><a class="go hide" id="sendwa" href="https://wa.me/5512981245731" target="_blank" rel="noopener" style="text-decoration:none">Enviar pelo WhatsApp</a><button class="skip" type="button" id="copy">Copiar respostas</button></div>
+    </section>
+
+    <section class="step" data-id="fim">
+      <div class="done-badge" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h1>Pronto! Agora é com a gente.</h1>
+      <p class="hint">Sua ficha chegou para a gente. Falta só um passo: mande as fotos e a logo no WhatsApp da FAITO.</p>
+      <div class="foot"><a class="go" id="resend" href="https://wa.me/5512981245731" target="_blank" rel="noopener" style="text-decoration:none">Mandar fotos no WhatsApp</a><button class="skip" type="button" id="restart">Começar uma ficha nova</button></div>
+      <p class="legal">Google é marca registrada da Google LLC. A FAITO é independente e não tem vínculo, parceria ou patrocínio do Google.</p>
+    </section>
+
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<canvas class="confetti" id="cf"></canvas>
+
+<script>
+(function(){
+  var WA = '5512981245731';
+  var KEY = 'faito-ficha-google-v1';
+  var steps = [].slice.call(document.querySelectorAll('.step'));
+  var cur = 0;
+  var S = {single:{}, multi:{}, toggle:{mesmo:true, almoco:false, difere:false}, dias:['Seg','Ter','Qua','Qui','Sex','Sáb'], fer:{}};
+
+  // ---------- storage (best effort) ----------
+  function save(){ try{ var f={}; document.querySelectorAll('input[name],textarea[name]').forEach(function(el){f[el.name]=el.value;}); localStorage.setItem(KEY, JSON.stringify({S:S,f:f,cur:cur})); }catch(e){} }
+  function load(){ try{ var d=JSON.parse(localStorage.getItem(KEY)||'null'); if(!d) return; S=d.S||S; Object.keys(d.f||{}).forEach(function(k){ var el=document.querySelector('[name="'+k+'"]'); if(el) el.value=d.f[k]; }); if(typeof d.cur==='number' && d.cur>0 && d.cur<steps.length-1) cur=d.cur; }catch(e){} }
+
+  // ---------- holidays (upcoming national, from today) ----------
+  var H = [
+    ['2026-12-24','Véspera de Natal'],['2026-12-25','Natal'],['2026-12-31','Véspera de Ano Novo'],['2027-01-01','Ano Novo'],
+    ['2027-02-08','Carnaval (segunda)'],['2027-02-09','Carnaval (terça)'],['2027-03-26','Sexta-feira Santa'],['2027-04-21','Tiradentes'],
+    ['2027-05-01','Dia do Trabalho'],['2027-05-27','Corpus Christi'],['2027-09-07','Independência'],['2027-10-12','N. Sra. Aparecida'],
+    ['2027-11-02','Finados'],['2027-11-15','Proclamação da República'],['2027-11-20','Consciência Negra'],['2027-12-24','Véspera de Natal'],['2027-12-25','Natal']
+  ];
+  var today = new Date(); today.setHours(0,0,0,0);
+  var wk = ['dom','seg','ter','qua','qui','sex','sáb'];
+  var hols = H.filter(function(h){ return new Date(h[0]+'T12:00:00') >= today; }).slice(0,12);
+  var holBox = document.getElementById('hols');
+  hols.forEach(function(h){
+    var d = new Date(h[0]+'T12:00:00');
+    var label = ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' · '+wk[d.getDay()];
+    var b = document.createElement('button'); b.type='button'; b.className='hol'; b.dataset.k=h[0]+' '+h[1];
+    b.setAttribute('aria-label', h[1]+', '+label);
+    b.innerHTML='<div class="in"><div class="f front"><span class="dt">'+label+'</span><strong>'+h[1]+'</strong><span class="st">Aberto normal</span></div><div class="f bk"><span class="dt">'+label+'</span><strong>'+h[1]+'</strong><span class="st">Fechado</span></div></div>';
+    b.addEventListener('click', function(){
+      var k=b.dataset.k, v=S.fer[k]||0; v=(v+1)%3; S.fer[k]=v; paintHol(b); buzz(); save();
+    });
+    holBox.appendChild(b); paintHol(b);
+  });
+  function paintHol(b){
+    var v=S.fer[b.dataset.k]||0, back=b.querySelector('.bk');
+    b.classList.toggle('flip', v>0);
+    back.classList.toggle('sp', v===2);
+    back.querySelector('.st').textContent = v===2 ? 'Horário especial' : 'Fechado';
+  }
+
+  // ---------- days ----------
+  var DN = [['Seg','S'],['Ter','T'],['Qua','Q'],['Qui','Q'],['Sex','S'],['Sáb','S'],['Dom','D']];
+  var daysBox = document.getElementById('days');
+  DN.forEach(function(d){
+    var b=document.createElement('button'); b.type='button'; b.className='day'; b.innerHTML=d[1]+'<span>'+d[0]+'</span>'; b.setAttribute('aria-label',d[0]);
+    b.addEventListener('click',function(){ var i=S.dias.indexOf(d[0]); if(i>-1) S.dias.splice(i,1); else S.dias.push(d[0]); paintDays(); buzz(); save(); });
+    b.dataset.d=d[0]; daysBox.appendChild(b);
+  });
+  function paintDays(){ daysBox.querySelectorAll('.day').forEach(function(b){ var on=S.dias.indexOf(b.dataset.d)>-1; b.classList.toggle('sel',on); b.setAttribute('aria-pressed',on); }); }
+
+  // ---------- single / multi / toggles ----------
+  document.querySelectorAll('[data-single]').forEach(function(g){
+    var key=g.dataset.single;
+    g.querySelectorAll('.tile').forEach(function(t){ t.addEventListener('click',function(){ S.single[key]=t.dataset.v; paintGroups(); buzz(); save(); reactive(); var st=t.closest('.step'); if(st && st.hasAttribute('data-auto') && st===steps[cur]) setTimeout(function(){ if(st===steps[cur]) go(cur+1,1); },380); }); });
+  });
+  document.querySelectorAll('[data-multi]').forEach(function(g){
+    var key=g.dataset.multi;
+    g.querySelectorAll('[data-v]').forEach(function(t){ t.addEventListener('click',function(){ var a=S.multi[key]=S.multi[key]||[]; var i=a.indexOf(t.dataset.v); if(i>-1) a.splice(i,1); else a.push(t.dataset.v); paintGroups(); buzz(); save(); }); });
+  });
+  document.querySelectorAll('[data-toggle]').forEach(function(t){ t.addEventListener('click',function(){ var k=t.dataset.toggle; S.toggle[k]=!S.toggle[k]; paintGroups(); buzz(); save(); reactive(); }); });
+  function paintGroups(){
+    document.querySelectorAll('[data-single]').forEach(function(g){ var v=S.single[g.dataset.single]; g.querySelectorAll('.tile').forEach(function(t){ var on=t.dataset.v===v; t.classList.toggle('sel',on); t.setAttribute('aria-pressed',on); }); });
+    document.querySelectorAll('[data-multi]').forEach(function(g){ var a=S.multi[g.dataset.multi]||[]; g.querySelectorAll('[data-v]').forEach(function(t){ var on=a.indexOf(t.dataset.v)>-1; t.classList.toggle('sel',on); t.setAttribute('aria-pressed',on); }); });
+    document.querySelectorAll('[data-toggle]').forEach(function(t){ var on=!!S.toggle[t.dataset.toggle]; t.classList.toggle('sel',on); t.setAttribute('aria-pressed',on); });
+  }
+  function reactive(){
+    var at=S.single.atende;
+    show('end_box', at==='Recebe clientes no endereço' || at==='Os dois');
+    show('area_box', at==='Vai até o cliente' || at==='Os dois');
+    show('tel_box', !S.toggle.mesmo);
+    show('dif_box', !!S.toggle.difere || !!S.toggle.almoco);
+    show('howto', S.single.acesso==='Vai adicionar' || S.single.acesso==='Precisa de ajuda');
+    show('franq_box', !!S.toggle.franquia);
+    show('temp_box', !!S.toggle.temporada);
+  }
+  function show(id,on){ document.getElementById(id).classList.toggle('hide',!on); }
+
+  // ---------- navigation ----------
+  function val(n){ var el=document.querySelector('[name="'+n+'"]'); return el ? el.value.trim() : ''; }
+  function canGo(i){ var r=steps[i].dataset.req; return !r || r.split(',').every(function(n){ return val(n).length>0; }); }
+  function paintGo(){ steps.forEach(function(s,i){ var b=s.querySelector('.go[data-next]'); if(b) b.disabled=!canGo(i); }); }
+  function go(i, dir){
+    if(i<0||i>=steps.length) return;
+    var prev=steps[cur];
+    if(prev!==steps[i]){ prev.classList.remove('on'); if(dir>0){ prev.classList.add('out'); setTimeout(function(){prev.classList.remove('out');},450);} }
+    cur=i; steps[i].classList.add('on');
+    var total=steps.length-2, p=Math.max(0,Math.min(100,Math.round((Math.min(i,total))/total*100)));
+    document.getElementById('bar').style.width=p+'%';
+    document.getElementById('pct').textContent=p+'%';
+    document.getElementById('back').disabled = (i===0 || steps[i].dataset.id==='fim');
+    if(steps[i].dataset.id==='resumo'){ buildSummary(); setLinks(); }
+    window.scrollTo(0,0);
+    var inp=steps[i].querySelector('input[type=text],textarea');
+    if(inp && dir>0 && window.matchMedia('(hover:hover)').matches) setTimeout(function(){inp.focus();},350);
+    save();
+  }
+  document.querySelectorAll('[data-next]').forEach(function(b){ b.addEventListener('click',function(){ if(b.classList.contains('go') && !canGo(cur)) return; go(cur+1,1); }); });
+  document.getElementById('back').addEventListener('click',function(){ go(cur-1,-1); });
+  document.addEventListener('input',function(){ paintGo(); save(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Enter' && e.target.tagName==='INPUT'){ e.preventDefault(); if(canGo(cur)) go(cur+1,1); } });
+
+  // ---------- summary ----------
+  function hm(t){ return t ? t.replace(':00','h').replace(':','h') : ''; }
+  function rows(){
+    var r=[], s=S.single, m=S.multi;
+    r.push(['Negócio', val('nome'), 1]);
+    if(val('ano')) r.push(['Aberto desde', val('ano'), 1]);
+    if(s.perfil) r.push(['Perfil no Google', s.perfil, 2]);
+    if(s.tipo||val('tipo_det')) r.push(['Ramo', [s.tipo,val('tipo_det')].filter(Boolean).join(' · '), 3]);
+    if(S.toggle.franquia) r.push(['Franquia', val('rede')||'sim', 3]);
+    if(s.atende) r.push(['Atendimento', s.atende, 4]);
+    if(val('endereco')) r.push(['Endereço', val('endereco'), 4]);
+    if(val('area')) r.push(['Área atendida', val('area'), 4]);
+    if(val('resp')) r.push(['Responsável', val('resp'), 5]);
+    if(val('email')) r.push(['E-mail', val('email'), 5]);
+    if(val('whats')) r.push(['WhatsApp', val('whats'), 5]);
+    r.push(['Telefone no Google', S.toggle.mesmo ? (val('whats')?'o mesmo do WhatsApp':'') : val('tel'), 5]);
+    var order=DN.map(function(d){return d[0];});
+    var ds=S.dias.slice().sort(function(a,b){return order.indexOf(a)-order.indexOf(b);});
+    r.push(['Dias', ds.length?ds.join(', '):'nenhum marcado', 6]);
+    r.push(['Horário', hm(val('abre'))+' às '+hm(val('fecha'))+(S.toggle.almoco?' · fecha p/ almoço':''), 7]);
+    if(val('hora_obs')) r.push(['Obs. horário', val('hora_obs'), 7]);
+    if(S.toggle.temporada) r.push(['Temporada', val('temporada')||'muda na temporada (detalhar)', 7]);
+    var fe=[], fs=[];
+    Object.keys(S.fer).forEach(function(k){ var d=k.slice(8,10)+'/'+k.slice(5,7)+' '+k.slice(11); if(S.fer[k]===1) fe.push(d); if(S.fer[k]===2) fs.push(d); });
+    r.push(['Fechado em', fe.length?fe.join('\n'):'abre em todos os feriados listados', 8]);
+    if(fs.length) r.push(['Horário especial', fs.join('\n'), 8]);
+    if(val('fer_obs')) r.push(['Outros feriados', val('fer_obs'), 8]);
+    if(val('produtos')) r.push(['Produtos/serviços', val('produtos'), 9]);
+    if(val('destaque')) r.push(['Mais vende', val('destaque'), 9]);
+    if((m.comod||[]).length) r.push(['Comodidades', m.comod.join(', '), 10]);
+    if(val('insta')) r.push(['Instagram', val('insta'), 11]);
+    if(val('site')) r.push(['Site', val('site'), 11]);
+    if(val('cardapio')) r.push(['Catálogo/agenda', val('cardapio'), 11]);
+    if(val('apps')) r.push(['Apps de pedido', val('apps'), 11]);
+    if(val('redes')) r.push(['Outras redes', val('redes'), 11]);
+    if(val('diferencial')) r.push(['Diferencial', val('diferencial'), 12]);
+    r.push(['Fotos que tem', (m.fotos||[]).length?m.fotos.join(', '):'nenhuma marcada', 13]);
+    if(val('pasta')) r.push(['Pasta de fotos', val('pasta'), 13]);
+    if(s.acesso) r.push(['Acesso de gerente', s.acesso, 14]);
+    if(val('conta')) r.push(['Conta dona do perfil', val('conta'), 14]);
+    return r.filter(function(x){return x[1];});
+  }
+  function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function buildSummary(){
+    var box=document.getElementById('sum');
+    box.innerHTML = rows().map(function(x){ return '<div><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'<button type="button" class="edit" data-to="'+x[2]+'">editar</button></dd></div>'; }).join('');
+    box.querySelectorAll('.edit').forEach(function(b){ b.addEventListener('click',function(){ go(+b.dataset.to,-1); }); });
+  }
+  function message(){
+    return '*Ficha do perfil no Google · FAITO*\n\n' + rows().map(function(x){ return '*'+x[0]+':* '+(String(x[1]).indexOf('\n')>-1?'\n':'')+x[1]; }).join('\n') + '\n\nAs fotos e a logo vão nas próximas mensagens.';
+  }
+  function waUrl(){ return 'https://wa.me/'+WA+'?text='+encodeURIComponent(message()); }
+  var MAIL='https://formsubmit.co/ajax/gfprofissional00@gmail.com';
+  var sentOk=false;
+  function shortWa(){ return 'https://wa.me/'+WA+'?text='+encodeURIComponent('Oi! Acabei de enviar a ficha do perfil no Google'+(val('nome')?' ('+val('nome')+')':'')+'. Seguem as fotos e a logo.'); }
+  function setLinks(){ var u=waUrl(); document.getElementById('sendwa').href=u; document.getElementById('resend').href=sentOk?shortWa():u; }
+  function payload(){ var o={_subject:'Nova ficha Google · '+(val('nome')||'sem nome')+(S.single.perfil?' · '+S.single.perfil:''),_template:'table',_captcha:'false'}; if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('email'))){ o.email=val('email'); o._autoresponse='Recebemos a ficha do seu perfil no Google. Agora é com a FAITO! Se ainda não mandou, envie as fotos e a logo no WhatsApp (12) 98124-5731.'; } rows().forEach(function(x){ o[x[0]]=String(x[1]); }); o['Enviado em']=new Date().toLocaleString('pt-BR'); return o; }
+  document.getElementById('send').addEventListener('click',function(){
+    var btn=this; if(btn.disabled) return; btn.disabled=true; btn.textContent='Enviando…';
+    var ctl=window.AbortController?new AbortController():null; var tm=setTimeout(function(){ if(ctl) ctl.abort(); },15000);
+    fetch(MAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload()),signal:ctl?ctl.signal:undefined})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
+      .then(function(res){ clearTimeout(tm); if(res.ok && String(res.j.success)==='true'){ sentOk=true; setLinks(); go(steps.length-1,1); confetti(); } else { throw new Error('fail'); } })
+      .catch(function(){ clearTimeout(tm); btn.disabled=false; btn.textContent='Tentar de novo'; show('senderr',true); show('sendwa',true); setLinks(); });
+  });
+  document.getElementById('sendwa').addEventListener('click',function(){ setLinks(); setTimeout(function(){ go(steps.length-1,1); confetti(); },300); });
+  document.getElementById('copy').addEventListener('click',function(){
+    var t=message();
+    function ok(){ toast('Respostas copiadas'); }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok,function(){ fallback(t); ok(); }); } else { fallback(t); ok(); }
+  });
+  function fallback(t){ var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); try{document.execCommand('copy');}catch(e){} a.remove(); }
+  document.getElementById('copymail').addEventListener('click',function(){
+    var t=document.getElementById('mail').textContent, b=this;
+    function ok(){ b.textContent='Copiado ✓'; toast('E-mail copiado'); setTimeout(function(){b.textContent='Copiar e-mail';},2000); }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok,function(){ fallback(t); ok(); }); } else { fallback(t); ok(); }
+  });
+  document.getElementById('restart').addEventListener('click',function(){ try{localStorage.removeItem(KEY);}catch(e){} location.reload(); });
+
+  // ---------- small joys ----------
+  function buzz(){ try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} }
+  var tt; function toast(t){ var el=document.getElementById('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(tt); tt=setTimeout(function(){el.classList.remove('on');},1800); }
+  function confetti(){
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var c=document.getElementById('cf'), x=c.getContext('2d'); if(!x) return;
+    var W=c.width=innerWidth, Hh=c.height=innerHeight, P=[], cols=['#1F51FE','#7B97FF','#F4F5F7','#3D6BFF'];
+    for(var i=0;i<110;i++) P.push({x:W/2,y:Hh*0.35,vx:(Math.random()-.5)*12,vy:Math.random()*-12-4,s:Math.random()*6+4,r:Math.random()*6,c:cols[i%4]});
+    var t=0;(function f(){ x.clearRect(0,0,W,Hh); P.forEach(function(p){ p.vy+=.35; p.x+=p.vx; p.y+=p.vy; p.r+=.1; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); x.restore(); }); if(++t<130) requestAnimationFrame(f); else x.clearRect(0,0,W,Hh); })();
+  }
+
+  // ---------- boot ----------
+  load(); paintDays(); paintGroups(); reactive(); paintGo();
+  holBox.querySelectorAll('.hol').forEach(paintHol);
+  steps[cur].classList.add('on'); go(cur,0);
+})();
+</script>
+</body>
+</html>
